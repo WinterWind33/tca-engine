@@ -44,9 +44,11 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
 
         std::filesystem::path temporaryPath{options.temporary_file_path};
         if (!temporaryPath.empty()) {
-            const auto a{std::filesystem::canonical(targetPath.parent_path())};
-            const auto b{std::filesystem::canonical(temporaryPath.parent_path())};
-            if (a != b) {
+            const auto targetFolder{
+                std::filesystem::canonical(std::filesystem::absolute(targetPath).parent_path())};
+            const auto temporaryFolder{
+                std::filesystem::canonical(std::filesystem::absolute(temporaryPath).parent_path())};
+            if (targetFolder != temporaryFolder) {
                 return false;
             }
 
@@ -64,10 +66,10 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             bool temporaryWasWritten{false};
 
             {
-                const auto mode{std::ios::out | std::ios::trunc |
-                                ((options.mode == atomic_write_options::write_mode ::binary)
-                                     ? std::ios::binary
-                                     : 0)};
+                const std::ios::openmode mode{
+                    std::ios::out | std::ios::trunc |
+                    ((options.mode == atomic_write_options::write_mode ::binary) ? std::ios::binary
+                                                                                 : 0)};
                 std::ofstream outputStream{temporaryPath, mode};
                 if (!outputStream.is_open()) {
                     return false;
