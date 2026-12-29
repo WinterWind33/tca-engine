@@ -48,7 +48,11 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             bool temporaryWasWritten{false};
 
             {
-                std::ofstream outputStream{temporaryPath, std::ios::out | std::ios::trunc};
+                const auto mode{std::ios::out | std::ios::trunc |
+                                ((options.mode == atomic_write_options::write_mode ::binary)
+                                     ? std::ios::binary
+                                     : 0)};
+                std::ofstream outputStream{temporaryPath, mode};
                 if (!outputStream.is_open()) {
                     return false;
                 }
