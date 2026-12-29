@@ -42,7 +42,16 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             std::filesystem::create_directories(parentPath, errorCode);
         }
 
-        const auto temporaryPath{temporary_path_for(targetPath)};
+        std::filesystem::path temporaryPath{options.temporary_file_path};
+        if (!temporaryPath.empty()) {
+            const auto a{std::filesystem::canonical(targetPath.parent_path())};
+            const auto b{std::filesystem::canonical(temporaryPath.parent_path())};
+            if (a != b) {
+                return false;
+            }
+        } else {
+            temporaryPath = temporary_path_for(targetPath);
+        }
 
         try {
             bool temporaryWasWritten{false};
