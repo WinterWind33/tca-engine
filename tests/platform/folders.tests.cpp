@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "platform/folders.hpp"
 #include "testing/scoped-temp-directory.hpp"
+#include "testing/scoped-working-directory.hpp"
 
 // C++ STL
 #include <algorithm>
@@ -240,27 +241,6 @@ TEST_CASE("platform log folder tests", "[tca][engine][platform][folders][log-fol
 
 namespace {
 
-// Changes the working directory for the lifetime of the object, restoring the previous one
-// afterwards so other tests keep finding their resources relative to bin/.
-class scoped_working_directory final {
-public:
-    explicit scoped_working_directory(const std::filesystem::path& newWorkingDirectory)
-        : m_previous{std::filesystem::current_path()} {
-        std::filesystem::current_path(newWorkingDirectory);
-    }
-
-    ~scoped_working_directory() {
-        std::error_code ignoredError{};
-        std::filesystem::current_path(m_previous, ignoredError);
-    }
-
-    scoped_working_directory(const scoped_working_directory&) = delete;
-    scoped_working_directory& operator=(const scoped_working_directory&) = delete;
-
-private:
-    std::filesystem::path m_previous;
-};
-
 bool holds_test_binary(const std::filesystem::path& folder) {
     std::error_code ignoredError{};
     for (const auto& entry : std::filesystem::directory_iterator{folder, ignoredError}) {
@@ -299,7 +279,7 @@ TEST_CASE("platform executable directory tests",
         REQUIRE_FALSE(executableDirectory.empty());
 
         const testing::scoped_temp_directory tempDirectory{"tca-engine-executable-directory"};
-        const scoped_working_directory workingDirectory{tempDirectory.path()};
+        const testing::scoped_working_directory workingDirectory{tempDirectory.path()};
 
         CHECK(platform::get_executable_directory() == executableDirectory);
     }
@@ -345,7 +325,7 @@ TEST_CASE("platform asset path tests", "[tca][engine][platform][folders][asset-p
         const auto assetPath{platform::get_asset_path(relativePath)};
 
         const testing::scoped_temp_directory tempDirectory{"tca-engine-asset-path"};
-        const scoped_working_directory workingDirectory{tempDirectory.path()};
+        const testing::scoped_working_directory workingDirectory{tempDirectory.path()};
 
         CHECK(platform::get_asset_path(relativePath) == assetPath);
         CHECK(std::filesystem::is_regular_file(platform::get_asset_path(relativePath)));
