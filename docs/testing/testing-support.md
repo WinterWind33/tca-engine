@@ -87,6 +87,27 @@ TEST_CASE("Settings survive a round trip") {
 }
 ```
 
+## `scoped_working_directory`
+
+`#include "testing/scoped-working-directory.hpp"`
+
+Moves the process into an existing directory for the duration of a scope and back again afterwards,
+for testing code that resolves relative paths. Declare it *after* the `scoped_temp_directory` it
+moves into, so that it is destroyed first: Windows does not delete a folder that is still the
+working directory.
+
+```cpp
+#include "testing/scoped-temp-directory.hpp"
+#include "testing/scoped-working-directory.hpp"
+
+TEST_CASE("A relative save path is accepted") {
+    const tca::engine::testing::scoped_temp_directory tempDirectory{"my-game-saves"};
+    const tca::engine::testing::scoped_working_directory workingDirectory{tempDirectory.path()};
+
+    save_game("slot-1.json"); // lands in tempDirectory
+}
+```
+
 ## `windowing-utilities` (Windows only)
 
 `#include "testing/win32/windowing-utilities.hpp"`

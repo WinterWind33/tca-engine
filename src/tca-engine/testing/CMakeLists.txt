@@ -12,6 +12,7 @@
 
 set(TCA_ENGINE_TESTING_MODULE_HEADER_FILES
     scoped-temp-directory.hpp
+    scoped-working-directory.hpp
 
     imgui/headless-imgui-context.hpp
 )

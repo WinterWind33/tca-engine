@@ -85,6 +85,7 @@ set(TCA_ENGINE_TESTS_SOURCE_FILES
 
     ${TCA_ENGINE_TESTS_TESTING_DIR}/headless-imgui-context.tests.cpp
     ${TCA_ENGINE_TESTS_TESTING_DIR}/scoped-temp-directory.tests.cpp
+    ${TCA_ENGINE_TESTS_TESTING_DIR}/scoped-working-directory.tests.cpp
 )
 
 if(TCA_ENGINE_BUILD_SETTINGS_MODULE)
