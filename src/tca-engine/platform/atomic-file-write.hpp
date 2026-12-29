@@ -21,7 +21,7 @@ using file_contents_writer = std::function<bool(std::ostream&)>;
  * @brief Options for the atomic file write. Default values guarantee the maximum data preservation
  * in case of serialization interruptions.
  */
-struct atomic_file_write_options final {
+struct atomic_write_options final {
     enum class write_mode {
         text,   // Text mode, can normalize line endings based on the platform
         binary, // write data as is, withouth touching bytes (e.g., does not change from \n to crlf
@@ -49,8 +49,8 @@ struct atomic_file_write_options final {
      *
      * @return An instance with the default options.
      */
-    constexpr static atomic_file_write_options default_options() noexcept {
-        return atomic_file_write_options{};
+    constexpr static atomic_write_options default_options() noexcept {
+        return atomic_write_options{};
     }
 };
 
@@ -75,9 +75,8 @@ struct atomic_file_write_options final {
  *  aborts the write and leaves the target as it was.
  * @return True if the new contents are the ones now stored at targetPath.
  */
-bool write_file_atomically(const std::filesystem::path& targetPath,
-                           const file_contents_writer& writeContents,
-                           const atomic_file_write_options& options =
-                               atomic_file_write_options::default_options()) noexcept;
+bool write_file_atomically(
+    const std::filesystem::path& targetPath, const file_contents_writer& writeContents,
+    const atomic_write_options& options = atomic_write_options::default_options()) noexcept;
 
 } // namespace tca::engine::platform

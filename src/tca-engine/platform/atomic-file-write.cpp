@@ -31,7 +31,7 @@ void remove_quietly(const std::filesystem::path& path) noexcept {
 
 bool write_file_atomically(const std::filesystem::path& targetPath,
                            const file_contents_writer& writeContents,
-                           const atomic_file_write_options& options) noexcept {
+                           const atomic_write_options& options) noexcept {
     if (targetPath.empty() || !writeContents) {
         return false;
     }
