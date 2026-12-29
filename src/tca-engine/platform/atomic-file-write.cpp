@@ -49,6 +49,13 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             if (a != b) {
                 return false;
             }
+
+            // Fails when either file is not there yet, in which case there is nothing to truncate.
+            if (std::error_code ignoredError{};
+                temporaryPath.filename() == targetPath.filename() ||
+                std::filesystem::equivalent(temporaryPath, targetPath, ignoredError)) {
+                return false;
+            }
         } else {
             temporaryPath = temporary_path_for(targetPath);
         }
