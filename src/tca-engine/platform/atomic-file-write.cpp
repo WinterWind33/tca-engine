@@ -34,7 +34,7 @@ namespace details {
 bool write_file_atomically(const std::filesystem::path& targetPath,
                            const file_contents_writer& writeContents,
                            const atomic_write_options& options,
-                           const file_flusher& /*flushToDisk*/) noexcept {
+                           const file_flusher& flushToDisk) noexcept {
     if (targetPath.empty() || !writeContents) {
         return false;
     }
@@ -95,6 +95,14 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
                 return false;
             }
 
+            // The rename could otherwise reach the disk before the contents do, and a power loss in
+            // between would leave the target without either version.
+            if (options.flush_before_rename && !flushToDisk(temporaryPath)) {
+                remove_quietly(temporaryPath);
+
+                return false;
+            }
+
             std::error_code errorCode{};
             std::filesystem::rename(temporaryPath, targetPath, errorCode);
             if (errorCode) {
@@ -117,11 +125,6 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
         // happen and decide what that means for them.
         return false;
     }
-}
-
-bool flush_file_to_disk(const std::filesystem::path& /*filePath*/) noexcept {
-    // TODO: not implemented yet.
-    return false;
 }
 
 } // namespace details
