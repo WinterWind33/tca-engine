@@ -54,6 +54,17 @@ struct atomic_write_options final {
     }
 };
 
+namespace details {
+using file_flusher = std::function<bool(const std::filesystem::path&)>;
+
+bool write_file_atomically(const std::filesystem::path& targetPath,
+                           const file_contents_writer& writeContents,
+                           const atomic_write_options& options,
+                           const file_flusher& flushToDisk) noexcept;
+
+[[nodiscard]] bool flush_file_to_disk(const std::filesystem::path& filePath) noexcept;
+} // namespace details
+
 /**
  * @brief Writes a file so that an interrupted write cannot destroy what was there before.
  *

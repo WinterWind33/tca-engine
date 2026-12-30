@@ -29,9 +29,12 @@ void remove_quietly(const std::filesystem::path& path) noexcept {
 
 } // namespace
 
+namespace details {
+
 bool write_file_atomically(const std::filesystem::path& targetPath,
                            const file_contents_writer& writeContents,
-                           const atomic_write_options& options) noexcept {
+                           const atomic_write_options& options,
+                           const file_flusher& /*flushToDisk*/) noexcept {
     if (targetPath.empty() || !writeContents) {
         return false;
     }
@@ -68,8 +71,9 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             {
                 const std::ios::openmode mode{
                     std::ios::out | std::ios::trunc |
-                    ((options.mode == atomic_write_options::write_mode ::binary) ? std::ios::binary
-                                                                                 : 0)};
+                    ((options.mode == atomic_write_options::write_mode ::binary)
+                         ? std::ios::binary
+                         : std::ios::openmode{})};
                 std::ofstream outputStream{temporaryPath, mode};
                 if (!outputStream.is_open()) {
                     return false;
@@ -113,6 +117,20 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
         // happen and decide what that means for them.
         return false;
     }
+}
+
+bool flush_file_to_disk(const std::filesystem::path& /*filePath*/) noexcept {
+    // TODO: not implemented yet.
+    return false;
+}
+
+} // namespace details
+
+bool write_file_atomically(const std::filesystem::path& targetPath,
+                           const file_contents_writer& writeContents,
+                           const atomic_write_options& options) noexcept {
+    return details::write_file_atomically(targetPath, writeContents, options,
+                                          details::flush_file_to_disk);
 }
 
 } // namespace tca::engine::platform

@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 using namespace tca::engine::platform;
 
@@ -509,5 +510,131 @@ TEST_CASE("write_file_atomically option combinations tests",
 
         REQUIRE(file_bytes(filePath) == "the previously saved contents");
         REQUIRE(holds_only(tempDirectory.path(), filePath));
+    }
+}
+
+// The flush is replaced by one that records what it was called with, as the real one leaves nothing
+// behind that a test could look at.
+TEST_CASE("write_file_atomically flush to disk tests",
+          "[tca][engine][platform][atomic_file_write][flush]") {
+    const tca::engine::testing::scoped_temp_directory tempDirectory{"tca-engine-atomic-file-write"};
+    const auto filePath{tempDirectory.path() / "user.data"};
+
+    write_bytes(filePath, "the previously saved contents");
+
+    atomic_write_options options{};
+    std::vector<std::filesystem::path> flushedPaths{};
+
+    const details::file_flusher recordingFlusher{
+        [&flushedPaths](const std::filesystem::path& flushedPath) {
+            flushedPaths.push_back(flushedPath);
+
+            return true;
+        }};
+
+    SECTION("The default temporary is flushed, once") {
+        REQUIRE(
+            details::write_file_atomically(filePath, writer_of("new"), options, recordingFlusher));
+
+        REQUIRE(flushedPaths.size() == 1);
+        REQUIRE(flushedPaths.front() == tempDirectory.path() / "user.data.tmp");
+        REQUIRE(file_bytes(filePath) == "new");
+    }
+
+    SECTION("A custom temporary is flushed, once") {
+        options.temporary_file_path = tempDirectory.path() / "in-progress.part";
+
+        REQUIRE(
+            details::write_file_atomically(filePath, writer_of("new"), options, recordingFlusher));
+
+        REQUIRE(flushedPaths.size() == 1);
+        REQUIRE(flushedPaths.front() == options.temporary_file_path);
+        REQUIRE(file_bytes(filePath) == "new");
+    }
+
+    SECTION("The flush comes after the whole contents are written and before the rename") {
+        std::string temporaryWhenFlushed{};
+        std::string targetWhenFlushed{};
+
+        REQUIRE(details::write_file_atomically(filePath, writer_of("new"), options,
+                                               [&](const std::filesystem::path& temporaryPath) {
+                                                   temporaryWhenFlushed = file_bytes(temporaryPath);
+                                                   targetWhenFlushed = file_bytes(filePath);
+
+                                                   return true;
+                                               }));
+
+        REQUIRE(temporaryWhenFlushed == "new");
+        REQUIRE(targetWhenFlushed == "the previously saved contents");
+        REQUIRE(file_bytes(filePath) == "new");
+    }
+
+    SECTION("Nothing is flushed when the options do not ask for it") {
+        options.flush_before_rename = false;
+
+        REQUIRE(
+            details::write_file_atomically(filePath, writer_of("new"), options, recordingFlusher));
+
+        REQUIRE(flushedPaths.empty());
+        REQUIRE(file_bytes(filePath) == "new");
+    }
+
+    SECTION("Nothing is flushed when the writer gives up") {
+        REQUIRE_FALSE(details::write_file_atomically(
+            filePath,
+            [](std::ostream& /*outputStream*/) {
+                return false;
+            },
+            options, recordingFlusher));
+
+        REQUIRE(flushedPaths.empty());
+    }
+
+    SECTION("Nothing is flushed when the writer throws") {
+        REQUIRE_FALSE(details::write_file_atomically(
+            filePath,
+            [](std::ostream& /*outputStream*/) -> bool {
+                throw std::runtime_error{"interrupted"};
+            },
+            options, recordingFlusher));
+
+        REQUIRE(flushedPaths.empty());
+    }
+
+    SECTION("A flush that fails leaves the previous contents intact") {
+        REQUIRE_FALSE(details::write_file_atomically(filePath, writer_of("new"), options,
+                                                     [](const std::filesystem::path& /*path*/) {
+                                                         return false;
+                                                     }));
+
+        REQUIRE(file_bytes(filePath) == "the previously saved contents");
+        REQUIRE(holds_only(tempDirectory.path(), filePath));
+    }
+
+    SECTION("A flush that throws leaves the previous contents intact") {
+        REQUIRE_FALSE(details::write_file_atomically(
+            filePath, writer_of("new"), options, [](const std::filesystem::path& /*path*/) -> bool {
+                throw std::runtime_error{"interrupted"};
+            }));
+
+        REQUIRE(file_bytes(filePath) == "the previously saved contents");
+        REQUIRE(holds_only(tempDirectory.path(), filePath));
+    }
+}
+
+TEST_CASE("flush_file_to_disk tests", "[tca][engine][platform][atomic_file_write][flush]") {
+    const tca::engine::testing::scoped_temp_directory tempDirectory{"tca-engine-atomic-file-write"};
+    const auto filePath{tempDirectory.path() / "user.data"};
+
+    SECTION("An existing file is flushed and keeps its contents") {
+        write_bytes(filePath, "contents");
+
+        REQUIRE(details::flush_file_to_disk(filePath));
+        REQUIRE(file_bytes(filePath) == "contents");
+    }
+
+    SECTION("A file that is not there is reported as a failure and not created") {
+        REQUIRE_FALSE(details::flush_file_to_disk(filePath));
+        REQUIRE_FALSE(std::filesystem::exists(filePath));
     }
 }
