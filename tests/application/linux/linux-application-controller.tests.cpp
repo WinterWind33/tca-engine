@@ -21,8 +21,8 @@
 // Engine
 #include "application/application.hpp"
 #include "platform/linux/linux-application-window.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/theming/theme.hpp"
+#include "rendering/types/colors.hpp"
 #include "testing/linux/windowing-utilities.hpp"
 
 // These tests mirror tests/application/win32/win32-application-controller.tests.cpp, so that both

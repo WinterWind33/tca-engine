@@ -10,7 +10,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 // Engine
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 TEST_CASE("theme class tests", "[tca][engine][rendering][theming][theme]") {
     using namespace tca::engine;

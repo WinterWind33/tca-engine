@@ -11,9 +11,9 @@
 // Engine
 #include "core/math/size.hpp"
 #include "input/input-frame.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/image-factory.hpp"
 #include "rendering/theming/theme.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::application {
 

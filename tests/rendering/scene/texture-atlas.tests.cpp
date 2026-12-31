@@ -33,10 +33,10 @@
 #include "core/math/vector.hpp"
 #include "core/utilities/ranged-value.hpp"
 #include "platform/images/image-decoder.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/image-factory.hpp"
 #include "rendering/image.hpp"
 #include "rendering/theming/theme-roles.hpp"
+#include "rendering/types/colors.hpp"
 
 // Test doubles
 #include "test-doubles/rendering/rendering-queues/image-render-queue.test-double.hpp"

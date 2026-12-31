@@ -8,8 +8,8 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 // Engine
-#include "rendering/colors.hpp"
 #include "rendering/theming/active-theme.hpp"
+#include "rendering/types/colors.hpp"
 
 // Engine testing support
 #include "testing/imgui/headless-imgui-context.hpp"

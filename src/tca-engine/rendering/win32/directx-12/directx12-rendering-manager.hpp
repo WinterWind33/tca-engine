@@ -26,7 +26,7 @@
 #include "platform/win32/win32-application-window.hpp" // for lparam and wparam types
 
 // Rendering
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 #include "rendering/win32/directx-12/descriptor-heap-allocator.hpp"
 #include "rendering/win32/directx-12/frame-context.hpp"

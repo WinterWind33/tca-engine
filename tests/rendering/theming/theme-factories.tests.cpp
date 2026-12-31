@@ -7,8 +7,8 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 // Engine
-#include "rendering/color-conversions.hpp"
-#include "rendering/colors.hpp"
+#include "rendering/types/color-conversions.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace {
 

@@ -132,7 +132,10 @@ if(WIN32)
   )
 endif()
 
-target_link_libraries(tca-engine-rendering-legacy PUBLIC TCAEngine::compile_options)
+target_link_libraries(tca-engine-rendering-legacy PUBLIC
+  TCAEngine::compile_options
+  TCAEngine::rendering::types
+)
 
 # ######## <=========================================== DEPRECATED
 add_library(tca-engine-rendering INTERFACE)

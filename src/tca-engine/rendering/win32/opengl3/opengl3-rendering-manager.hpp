@@ -12,7 +12,7 @@
 #include <wil/resource.h>
 
 #include "platform/application-window.hpp"
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::rendering::win32::opengl3 {
 

@@ -26,9 +26,9 @@
 #include "platform/application-window.hpp"
 #include "platform/engine-type-traits.hpp"
 #include "platform/win32/win32-application-window.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/image-factory.hpp"
 #include "rendering/rendering-queues/null-image-render-queue.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::application::win32 {
 

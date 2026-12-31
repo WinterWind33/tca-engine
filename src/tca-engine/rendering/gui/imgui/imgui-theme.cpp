@@ -12,9 +12,9 @@
 
 // Engine
 #include "core/utilities/ranged-value.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/gui/imgui/imgui-color-helpers.hpp"
 #include "rendering/theming/active-theme.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::imgui {
 

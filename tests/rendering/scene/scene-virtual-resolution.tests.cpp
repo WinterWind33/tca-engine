@@ -31,11 +31,11 @@
 
 // Engine
 #include "core/math/vector.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/scene/camera-2d.hpp"
 #include "rendering/theming/active-theme.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/theming/theme.hpp"
+#include "rendering/types/colors.hpp"
 
 // Engine testing support
 #include "testing/imgui/headless-imgui-context.hpp"
