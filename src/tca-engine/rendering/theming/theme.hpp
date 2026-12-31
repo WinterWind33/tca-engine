@@ -12,8 +12,8 @@
 #include <string_view>
 
 // Engine
-#include "rendering/colors.hpp"
 #include "rendering/theming/theme-roles.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::theming {
 

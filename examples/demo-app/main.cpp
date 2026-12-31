@@ -32,7 +32,6 @@
 #include "input/key.hpp"
 #include "platform/folders.hpp"
 #include "platform/images/image-decoder.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/custom-tickables/fixed-step-tickables.hpp"
 #include "rendering/gui/fps-overlay.hpp"
 #include "rendering/gui/label.hpp"
@@ -49,6 +48,7 @@
 #include "rendering/theming/theme-factories.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/tickables.hpp"
+#include "rendering/types/colors.hpp"
 
 // This demo is written the way a game consuming the engine would be: it names widgets, roles and
 // application services, and never reaches for Dear ImGui (or any other backend) itself. If

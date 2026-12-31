@@ -3,8 +3,8 @@
 #pragma once
 
 // Engine
-#include "rendering/colors.hpp"
 #include "rendering/theming/theme.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::theming {
 

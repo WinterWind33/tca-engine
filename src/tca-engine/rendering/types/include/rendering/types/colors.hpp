@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Andrea Ballestrazzi
+// Copyright (c) 2026-2027 Andrea Ballestrazzi
 // SPDX-License-Identifier: MIT
 #pragma once
 
@@ -105,7 +105,7 @@ constexpr color shade(const color& baseColor, const double shadeFactor) noexcept
 
 namespace colors {
 // Lower case because Winzoz API uses UPPER_CASE MACROS for colors, so we need to use a different
-// naming convention to avoid compilers going crazy. Fuck this.
+// naming convention to avoid compilers going crazy.
 inline constexpr color Transparent{rgba(0, 0, 0, 0)};
 inline constexpr color BLACK{};
 inline constexpr color WHITE{rgb(255, 255, 255)};

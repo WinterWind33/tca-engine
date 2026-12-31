@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Andrea Ballestrazzi
 // SPDX-License-Identifier: MIT
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 // Third-party
 #include <catch2/catch_test_macros.hpp>

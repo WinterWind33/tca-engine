@@ -18,9 +18,9 @@
 
 // Engine
 #include "core/math/vector.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/gui/imgui/imgui-blend-callbacks.hpp"
 #include "rendering/scene/scene-renderable.hpp"
+#include "rendering/types/colors.hpp"
 
 // Engine testing support
 #include "testing/imgui/headless-imgui-context.hpp"

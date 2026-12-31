@@ -7,7 +7,7 @@
 
 // Engine
 #include "core/utilities/ranged-value.hpp"
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::rendering {
 

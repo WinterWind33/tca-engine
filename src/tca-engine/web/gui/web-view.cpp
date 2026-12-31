@@ -6,7 +6,7 @@
 #include <imgui.h>
 #include <gsl/gsl>
 
-#include "rendering/colors.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::web::gui {
 

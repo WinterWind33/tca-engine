@@ -13,10 +13,10 @@
 #include "core/math/vector.hpp"
 
 // Rendering
-#include "rendering/colors.hpp"
 #include "rendering/rendering-queues/image-render-queue.hpp"
 #include "rendering/scene/sprite.hpp"
 #include "rendering/tickables.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::rendering {
 

@@ -19,7 +19,6 @@
 // Engine
 #include "core/math/vector.hpp"
 #include "core/utilities/ranged-value.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/gui/widget.hpp"
 #include "rendering/scene/camera-2d.hpp"
 #include "rendering/scene/scene-renderable.hpp"
@@ -27,6 +26,7 @@
 #include "rendering/scene/virtual-resolution.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/tickables.hpp"
+#include "rendering/types/colors.hpp"
 
 namespace tca::engine::scene {
 

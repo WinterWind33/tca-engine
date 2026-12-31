@@ -34,7 +34,6 @@
 // Engine
 #include "core/math/vector.hpp"
 #include "core/utilities/ranged-value.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/gui/layout-widgets.hpp"
 #include "rendering/gui/scroll-view.hpp"
 #include "rendering/gui/widget.hpp"
@@ -43,6 +42,7 @@
 #include "rendering/theming/active-theme.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/theming/theme.hpp"
+#include "rendering/types/colors.hpp"
 
 // Engine testing support
 #include "testing/imgui/headless-imgui-context.hpp"

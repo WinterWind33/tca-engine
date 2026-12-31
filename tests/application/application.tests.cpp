@@ -12,8 +12,8 @@
 // Engine
 #include "input/input-frame.hpp"
 #include "input/key.hpp"
-#include "rendering/colors.hpp"
 #include "rendering/theming/active-theme.hpp"
+#include "rendering/types/colors.hpp"
 
 // Test doubles
 #include "rendering/theming/theme.hpp"
