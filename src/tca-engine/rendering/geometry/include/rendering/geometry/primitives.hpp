@@ -3,6 +3,7 @@
 #pragma once
 
 // C++ STL
+#include <cstddef> // for offsetof
 #include <type_traits>
 
 // Engine
@@ -12,6 +13,8 @@ namespace tca::engine::rendering::internal::primitives {
 
 /**
  * @brief Vertex 2D primitive representation to send to the rendering backend.
+ *
+ * The colour is stored as 4 bytes: red, green, blue, alpha.
  */
 struct canvas_vertex final {
     float x{};

@@ -181,6 +181,7 @@ catch_discover_tests(tca-engine_input_tests
 )
 
 add_subdirectory(rendering/types)
+add_subdirectory(rendering/geometry)
 
 # The ImGui-based renderer's tests. This executable shrinks along with tca-engine-rendering-legacy
 # and goes away with it.

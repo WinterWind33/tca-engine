@@ -39,7 +39,7 @@ into the new ones; `-legacy` is the exception, as it holds all the code not repl
 |---------------------------------|----------------------------------------------------------------|
 | `tca-engine-rendering-types`    | Colours and their conversions (`rendering/types/`)             |
 | `tca-engine-rendering-canvas`   | The public 2D drawing API (`rendering/canvas/`), still empty   |
-| `tca-engine-rendering-geometry` | Vertices, indices and draw commands (`rendering/geometry/`), still empty. Internal: the group doesn't link it and no public header may include it |
+| `tca-engine-rendering-geometry` | Vertices, indices and draw commands (`rendering/geometry/`). Internal: the group doesn't link it and no public header may include it |
 | `tca-engine-rendering-legacy`   | The ImGui-based renderer: everything else in `rendering/`. It shrinks until ImGui is gone, so don't add new code to it |
 
 Link the new ones through their aliases, e.g. `TCAEngine::rendering::types`. Their public headers
@@ -86,7 +86,8 @@ ctest --test-dir build --output-on-failure
 Run a single test case (Catch2 tags/names work too, e.g. `ctest --test-dir build -R <name>`
 or invoke the test binary directly with `./tca-engine_tests "<test name>"` from inside `bin/`).
 Some modules have a binary of their own: `tca-engine_input_tests`,
-`tca-engine_rendering-types_tests` and `tca-engine_rendering-legacy_tests` (the ImGui renderer).
+`tca-engine_rendering-types_tests`, `tca-engine_rendering-geometry_tests` and
+`tca-engine_rendering-legacy_tests` (the ImGui renderer).
 Every binary must run with `bin/` as its working directory: the build copies `tests/res` next to it
 and tests load resources (images, sounds) by paths relative to it, so running it from the repo root
 fails every resource-loading test with "file not found". `ctest` already sets that working
@@ -107,6 +108,8 @@ and compares each with `main`'s: any drop warns, more than 20 points fails. It b
 
 - Every CMake option, cache variable and internal variable is prefixed `TCA_ENGINE_`. Keep it
   that way — it is what makes the project safe to `add_subdirectory()` into something larger.
+  Variables private to one `CMakeLists.txt` may use a short `_` prefix instead, e.g.
+  `_TCAERT_INCLUDE_DIR`.
 - Targets link `TCAEngine::compile_options` for shared warning flags rather than calling
   `target_compile_options` directly.
 - Every source file starts with the two-line header:
