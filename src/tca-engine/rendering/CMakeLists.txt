@@ -6,9 +6,10 @@ set(TCA_ENGINE_RENDERING_QUEUES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/rendering-queues
 set(TCA_ENGINE_RENDERING_THEMING_DIR ${CMAKE_CURRENT_SOURCE_DIR}/theming)
 set(TCA_ENGINE_RENDERING_SCENE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/scene)
 
+add_subdirectory(types)
+
+# ####### TODO: DEPRECATED ==========================>
 set(TCA_ENGINE_RENDERING_MODULE_HEADER_FILES
-  colors.hpp
-  color-conversions.hpp
   gpu-texture.hpp
   image.hpp
   image-factory.hpp
@@ -53,7 +54,6 @@ set(TCA_ENGINE_RENDERING_MODULE_HEADER_FILES
 set(TCA_ENGINE_RENDERING_MODULE_SOURCE_FILES
   rendering-logger.cpp
   tickables.cpp
-  color-conversions.cpp
   image.cpp
   image-factory.cpp
   image-color-sampling.cpp
@@ -111,9 +111,9 @@ if(WIN32)
   )
 endif()
 
-add_library(tca-engine-rendering STATIC ${TCA_ENGINE_RENDERING_MODULE_HEADER_FILES} ${TCA_ENGINE_RENDERING_MODULE_SOURCE_FILES})
-target_include_directories(tca-engine-rendering PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(tca-engine-rendering PUBLIC
+add_library(tca-engine-rendering-legacy STATIC ${TCA_ENGINE_RENDERING_MODULE_HEADER_FILES} ${TCA_ENGINE_RENDERING_MODULE_SOURCE_FILES})
+target_include_directories(tca-engine-rendering-legacy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_link_libraries(tca-engine-rendering-legacy PUBLIC
   tca-engine-core
   tca-engine-input
   tca-engine-platform
@@ -121,17 +121,24 @@ target_link_libraries(tca-engine-rendering PUBLIC
   spdlog::spdlog
   imgui
 )
-target_link_libraries(tca-engine-rendering PRIVATE
+target_link_libraries(tca-engine-rendering-legacy PRIVATE
   imgui-markdown-ext
 )
 
 if(WIN32)
-  target_link_libraries(tca-engine-rendering PUBLIC
+  target_link_libraries(tca-engine-rendering-legacy PUBLIC
     WIL::WIL
     d3d12.lib d3dcompiler.lib dxgi.lib Opengl32.lib
   )
 endif()
 
-target_link_libraries(tca-engine-rendering PUBLIC TCAEngine::compile_options)
+target_link_libraries(tca-engine-rendering-legacy PUBLIC TCAEngine::compile_options)
 
-add_subdirectory(types)
+# ######## <=========================================== DEPRECATED
+add_library(tca-engine-rendering INTERFACE)
+target_link_libraries(tca-engine-rendering
+  INTERFACE
+
+  tca-engine-rendering-legacy # <<< TODO: Remove this
+  TCAEngine::rendering::types
+)

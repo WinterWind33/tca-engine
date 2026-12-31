@@ -2,6 +2,6 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#warning "rendering/colors.hpp is deprecated: include rendering/types/color.hpp instead"
+#warning "rendering/colors.hpp is deprecated: include rendering/types/colors.hpp instead"
 
-#include "rendering/types/color.hpp" // IWYU pragma: export
+#include "rendering/types/colors.hpp" // IWYU pragma: export
