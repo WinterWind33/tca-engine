@@ -633,6 +633,16 @@ TEST_CASE("flush_file_to_disk tests", "[tca][engine][platform][atomic_file_write
         REQUIRE(file_bytes(filePath) == "contents");
     }
 
+    // Windows refuses to open a file when the sharing asked for leaves out what others do with it.
+    SECTION("A file something else holds open for writing is still flushed") {
+        write_bytes(filePath, "contents");
+        const std::ofstream otherStream{filePath, std::ios::binary | std::ios::app};
+        REQUIRE(otherStream.is_open());
+
+        REQUIRE(details::flush_file_to_disk(filePath));
+        REQUIRE(file_bytes(filePath) == "contents");
+    }
+
     SECTION("A file that is not there is reported as a failure and not created") {
         REQUIRE_FALSE(details::flush_file_to_disk(filePath));
         REQUIRE_FALSE(std::filesystem::exists(filePath));

@@ -158,7 +158,7 @@ over its name, so it can still be looked at afterwards. A file that only read *i
 damaged and is left exactly where it is.
 
 **Saving is crash-safe.** A save is written to a temporary next to the settings file and renamed
-over it, through `platform::write_file_atomically()`. A crash, a full disk or a power loss
+over it, through [`platform::write_file_atomically()`](../platform/atomic-file-write.md). A crash, a full disk or a power loss
 part-way through leaves the previously saved settings whole rather than a truncated file. The new
 contents are flushed to disk before the rename, so `save()` waits for the disk: call it when the
 player confirms a change or leaves a menu, not every frame.

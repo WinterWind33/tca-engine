@@ -18,8 +18,18 @@ namespace {
 #if defined(__APPLE__)
     // On macOS fsync() stops at the drive's own cache, which a power loss empties too. Not every
     // file system supports going further, so fsync() remains the fallback.
-    if (::fcntl(fileDescriptor, F_FULLFSYNC) == 0) {
+    int fullFlushResult{};
+    do {
+        fullFlushResult = ::fcntl(fileDescriptor, F_FULLFSYNC);
+    } while (fullFlushResult == -1 && errno == EINTR);
+
+    if (fullFlushResult == 0) {
         return true;
+    }
+
+    // The disk itself failed. An fsync() after that may still succeed, and would hide it.
+    if (errno == EIO) {
+        return false;
     }
 #endif
 
