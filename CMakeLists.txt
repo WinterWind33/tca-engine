@@ -24,6 +24,7 @@ option(TCA_ENGINE_BUILD_TESTS "Build the TCAEngine test suite" ${PROJECT_IS_TOP_
 # usable from outside its own sources.
 option(TCA_ENGINE_BUILD_EXAMPLES "Build the TCAEngine example applications" OFF)
 option(TCA_ENGINE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(TCA_ENGINE_ENABLE_COVERAGE "Instrument the engine for code coverage (Clang only)" OFF)
 option(TCA_ENGINE_USE_UNICODE "Build with Unicode support" ON)
 
 # ---------------------------------------------------------------------------
@@ -115,6 +116,18 @@ if(WIN32 AND NOT MSVC)
         target_compile_options(TCA_ENGINE_compile_options
             INTERFACE -Wno-language-extension-token)
     endif()
+endif()
+
+# Clang's source-based coverage. It goes through compile_options so that only the engine's own
+# targets are instrumented, not the third-party code built alongside them. See
+# docs/testing/coverage.md.
+if(TCA_ENGINE_ENABLE_COVERAGE)
+    if(MSVC OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "TCA_ENGINE_ENABLE_COVERAGE needs Clang with its GNU-style driver")
+    endif()
+    target_compile_options(TCA_ENGINE_compile_options
+        INTERFACE -fprofile-instr-generate -fcoverage-mapping)
+    target_link_options(TCA_ENGINE_compile_options INTERFACE -fprofile-instr-generate)
 endif()
 
 # ---------------------------------------------------------------------------

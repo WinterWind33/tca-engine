@@ -1,0 +1,58 @@
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
+# SPDX-License-Identifier: MIT
+name: Install the Linux compiler
+description: >-
+  Installs the compiler, Ninja and the system packages a Linux build needs, and exports CC and CXX
+  to the steps that follow.
+
+inputs:
+  compiler:
+    description: gcc or clang
+    required: true
+  coverage-tools:
+    description: Also install clang's profile runtime and the matching llvm-cov and llvm-profdata
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # gcc is pinned to a released version, clang is the newest the runner's apt lists offer. gcc
+    # isn't "newest" because the lists offer gcc trunk snapshots, whose false-positive warnings
+    # fail the -Werror build; bump GCC_VERSION by hand once a newer gcc is released.
+    #
+    # The X11 -dev packages are the headers GLFW's X11 backend needs and libgl-dev provides
+    # <GL/gl.h>; the autotools are for vcpkg's source builds of the X11 libraries. No
+    # `apt-get update`: the runner images ship fresh lists. The Azure mirror sometimes crawls on
+    # a single file, and apt never moves to another mirror for a slow download, so a stalled
+    # install is retried once against archive.ubuntu.com.
+    - name: Install the compiler and build tools
+      shell: bash
+      env:
+        COMPILER: ${{ inputs.compiler }}
+        COVERAGE_TOOLS: ${{ inputs.coverage-tools }}
+        GCC_VERSION: 15
+      run: |
+        set -euo pipefail
+        if [ "$COMPILER" = "gcc" ]; then
+          packages="gcc-$GCC_VERSION g++-$GCC_VERSION"
+          echo "CC=gcc-$GCC_VERSION" >> "$GITHUB_ENV"
+          echo "CXX=g++-$GCC_VERSION" >> "$GITHUB_ENV"
+        else
+          version="$(apt-cache search '^clang-[0-9]+$' | grep -oP 'clang-\K[0-9]+' | sort -n | tail -1)"
+          packages="clang-$version"
+          if [ "$COVERAGE_TOOLS" = "true" ]; then
+            packages="$packages llvm-$version libclang-rt-$version-dev"
+          fi
+          echo "CC=clang-$version" >> "$GITHUB_ENV"
+          echo "CXX=clang++-$version" >> "$GITHUB_ENV"
+        fi
+        packages="$packages ninja-build autoconf autoconf-archive automake libtool pkg-config
+          libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev libgl-dev"
+        install() { sudo timeout 300 apt-get install -y --no-install-recommends -o Acquire::Retries=3 $packages; }
+        install || {
+          sudo pkill -x 'apt-get|dpkg' || true
+          sudo dpkg --configure -a || true
+          sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt || true
+          sudo apt-get update
+          install
+        }
