@@ -13,6 +13,9 @@ inputs:
   triplet:
     description: vcpkg target triplet the dependencies are built for
     required: true
+  coverage:
+    description: Instrument the engine for code coverage (clang only)
+    default: "false"
 
 runs:
   using: composite
@@ -54,6 +57,7 @@ runs:
         -DTCA_ENGINE_BUILD_TESTS=ON
         -DTCA_ENGINE_BUILD_EXAMPLES=ON
         -DTCA_ENGINE_WARNINGS_AS_ERRORS=ON
+        "-DTCA_ENGINE_ENABLE_COVERAGE=${{ inputs.coverage }}"
         "-DVCPKG_TARGET_TRIPLET=${{ inputs.triplet }}"
         "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 

@@ -23,7 +23,7 @@ jobs:
     steps:
       # The promotion step below pushes a commit onto release-please's release branch, so this
       # checkout has to carry a token that can write. Same PAT the action itself uses.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           fetch-depth: 1
@@ -33,7 +33,7 @@ jobs:
       # GITHUB_TOKEN, or GitHub's recursive-workflow protection silently drops the `push`
       # event and this workflow never runs a second time to actually tag the release.
       - id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json

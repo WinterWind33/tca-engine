@@ -83,6 +83,10 @@ to every branch: `.github/workflows/linux.yml` (gcc, clang), `windows.yml` (MSVC
 Nothing is cached, so every run starts from a clean vcpkg checkout at the baseline `vcpkg.json`
 pins. Match the warnings flag locally before pushing if you've touched anything that might warn.
 
+`.github/workflows/coverage.yml` measures line coverage on Linux and Windows for every pull request
+and compares each with `main`'s: any drop warns, more than 20 points fails. It builds with `TCA_ENGINE_ENABLE_COVERAGE`
+(default `OFF`, Clang only). See `docs/testing/coverage.md`.
+
 ## Conventions
 
 - Every CMake option, cache variable and internal variable is prefixed `TCA_ENGINE_`. Keep it

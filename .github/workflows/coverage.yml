@@ -1,0 +1,143 @@
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
+# SPDX-License-Identifier: MIT
+name: Coverage
+
+# Every push to main measures the baseline and stores it as an artifact; every pull request is
+# measured and compared against the latest one. Unlike the OS workflows this runs on
+# `pull_request`, which checks out the branch already merged into main, so a branch that is behind
+# main isn't blamed for coverage it simply doesn't have yet. See docs/testing/coverage.md.
+#
+# Linux and Windows are measured apart, each against its own baseline: they build different sources
+# and run different tests.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    # Same list as linux.yml, minus scripts/**: scripts/coverage_report.py is part of this job.
+    paths-ignore:
+      - ".vscode/*.json"
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
+      - ".gitattributes"
+      - ".editorconfig"
+      - ".clang-format"
+
+permissions:
+  contents: read
+  actions: read # to download the baseline artifact
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Coverage / ${{ matrix.os }}
+    # release-please's version bump changes no code, and is merged straight away.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: Linux
+            runner: ubuntu-latest
+            triplet: x64-linux-release
+          - os: Windows
+            runner: windows-latest
+            triplet: x64-windows
+
+    env:
+      BASELINE: coverage-baseline-${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - if: matrix.os == 'Linux'
+        uses: ./.github/actions/install-linux-compiler
+        with:
+          compiler: clang
+          coverage-tools: "true"
+
+      - if: matrix.os == 'Windows'
+        uses: ./.github/actions/install-windows-compiler
+        with:
+          compiler: clang
+
+      # %m is the binary's signature and %p the process id, so no run overwrites another's profile.
+      - name: Choose where the tests write their profiles
+        run: echo "LLVM_PROFILE_FILE=$GITHUB_WORKSPACE/build/profiles/%m-%p.profraw" >> "$GITHUB_ENV"
+
+      - uses: ./.github/actions/build-and-test
+        with:
+          build-type: Debug
+          triplet: ${{ matrix.triplet }}
+          coverage: "true"
+
+      # The static libraries are passed next to the test binaries because the linker drops object
+      # files no test refers to: from the binaries alone, a source file without any test would be
+      # missing from the report instead of counting as uncovered.
+      - name: Collect the coverage data
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          suffix="${CXX#clang++}" # "-22" for Linux's clang++-22, empty on Windows
+          "llvm-profdata$suffix" merge -sparse build/profiles/*.profraw -o build/tests.profdata
+          objects=()
+          for object in bin/*_tests bin/*_tests.exe lib/libtca-engine*.a lib/tca-engine*.lib; do
+            objects+=(-object "$object")
+          done
+          "llvm-cov$suffix" export -summary-only -instr-profile=build/tests.profdata \
+            "${objects[@]}" > build/llvm-cov.json
+
+      # Looked up by artifact name rather than by run, so an expired baseline is skipped. The
+      # repository check keeps out a fork's artifact uploaded from a branch also called main.
+      - name: Download main's baseline
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh api "repos/$REPO/actions/artifacts?name=$BASELINE&per_page=100" --jq '
+            [.artifacts[]
+              | select(.expired | not)
+              | select(.workflow_run.head_branch == "main")
+              | select(.workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | max_by(.created_at) | .workflow_run.id // empty')"
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$REPO" --name "$BASELINE" --dir build/baseline
+          fi
+
+      - name: Report coverage
+        run: >
+          python scripts/coverage_report.py
+          --name "${{ matrix.os }}"
+          --llvm-cov build/llvm-cov.json
+          --source-dir src/tca-engine
+          --baseline build/baseline/coverage.json
+          --max-drop 20
+          --output build/coverage.json
+          --markdown "$GITHUB_STEP_SUMMARY"
+
+      - name: Store the baseline
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.BASELINE }}
+          path: build/coverage.json
+          if-no-files-found: error
