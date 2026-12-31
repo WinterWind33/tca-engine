@@ -7,6 +7,7 @@ set(TCA_ENGINE_RENDERING_TYPES_HEADER_FILES
 
   # TODO: Remove these once milesone is done.
   include/rendering/colors.hpp
+  include/rendering/color-conversions.hpp
   ${_TCAERT_INCLUDE_DIR}/colors.hpp
 )
 
