@@ -137,7 +137,7 @@ target_link_libraries(tca-engine-rendering-legacy PUBLIC
   TCAEngine::rendering::types
 )
 
-# ######## <=========================================== DEPRECATED
+# ######## <===========================================
 add_library(tca-engine-rendering INTERFACE)
 target_link_libraries(tca-engine-rendering
   INTERFACE
