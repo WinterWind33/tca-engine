@@ -29,8 +29,12 @@ void remove_quietly(const std::filesystem::path& path) noexcept {
 
 } // namespace
 
+namespace details {
+
 bool write_file_atomically(const std::filesystem::path& targetPath,
-                           const file_contents_writer& writeContents) noexcept {
+                           const file_contents_writer& writeContents,
+                           const atomic_write_options& options,
+                           const file_flusher& flushToDisk) noexcept {
     if (targetPath.empty() || !writeContents) {
         return false;
     }
@@ -41,13 +45,36 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             std::filesystem::create_directories(parentPath, errorCode);
         }
 
-        const auto temporaryPath{temporary_path_for(targetPath)};
+        std::filesystem::path temporaryPath{options.temporary_file_path};
+        if (!temporaryPath.empty()) {
+            const auto targetFolder{
+                std::filesystem::canonical(std::filesystem::absolute(targetPath).parent_path())};
+            const auto temporaryFolder{
+                std::filesystem::canonical(std::filesystem::absolute(temporaryPath).parent_path())};
+            if (targetFolder != temporaryFolder) {
+                return false;
+            }
+
+            // Fails when either file is not there yet, in which case there is nothing to truncate.
+            if (std::error_code ignoredError{};
+                temporaryPath.filename() == targetPath.filename() ||
+                std::filesystem::equivalent(temporaryPath, targetPath, ignoredError)) {
+                return false;
+            }
+        } else {
+            temporaryPath = temporary_path_for(targetPath);
+        }
 
         try {
             bool temporaryWasWritten{false};
 
             {
-                std::ofstream outputStream{temporaryPath, std::ios::out | std::ios::trunc};
+                const std::ios::openmode mode{
+                    std::ios::out | std::ios::trunc |
+                    ((options.mode == atomic_write_options::write_mode ::binary)
+                         ? std::ios::binary
+                         : std::ios::openmode{})};
+                std::ofstream outputStream{temporaryPath, mode};
                 if (!outputStream.is_open()) {
                     return false;
                 }
@@ -63,6 +90,14 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
             // Removed only once the stream above is closed: Windows will not delete a file that
             // is still open, which would leave the temporary behind.
             if (!temporaryWasWritten) {
+                remove_quietly(temporaryPath);
+
+                return false;
+            }
+
+            // The rename could otherwise reach the disk before the contents do, and a power loss in
+            // between would leave the target without either version.
+            if (options.flush_before_rename && !flushToDisk(temporaryPath)) {
                 remove_quietly(temporaryPath);
 
                 return false;
@@ -90,6 +125,15 @@ bool write_file_atomically(const std::filesystem::path& targetPath,
         // happen and decide what that means for them.
         return false;
     }
+}
+
+} // namespace details
+
+bool write_file_atomically(const std::filesystem::path& targetPath,
+                           const file_contents_writer& writeContents,
+                           const atomic_write_options& options) noexcept {
+    return details::write_file_atomically(targetPath, writeContents, options,
+                                          details::flush_file_to_disk);
 }
 
 } // namespace tca::engine::platform

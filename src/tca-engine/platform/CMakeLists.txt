@@ -33,6 +33,7 @@ if(WIN32)
     list(APPEND TCA_ENGINE_PLATFORM_MODULE_SOURCE_FILES
         win32/windows-type-traits.cpp
         win32/win32-application-window.cpp
+        win32/flush-file-to-disk.cpp
         win32/folders.cpp
         win32/system-information.cpp
         win32/image-decoder.cpp
@@ -52,6 +53,7 @@ endif()
 if(UNIX)
     # Every non-Windows platform decodes images with stb_image; Windows uses WIC instead.
     list(APPEND TCA_ENGINE_PLATFORM_MODULE_SOURCE_FILES
+        posix/flush-file-to-disk.cpp
         stb/image-decoder.cpp
     )
 

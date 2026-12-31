@@ -158,10 +158,10 @@ over its name, so it can still be looked at afterwards. A file that only read *i
 damaged and is left exactly where it is.
 
 **Saving is crash-safe.** A save is written to a temporary next to the settings file and renamed
-over it, through `platform::write_file_atomically()`. A crash, a full disk or a power loss
-part-way through leaves the previously saved settings whole rather than a truncated file. What it
-does not do is force the new contents out of the operating system's write-back cache: a power loss
-immediately after a save may still lose that save — never the one before it.
+over it, through [`platform::write_file_atomically()`](../platform/atomic-file-write.md). A crash, a full disk or a power loss
+part-way through leaves the previously saved settings whole rather than a truncated file. The new
+contents are flushed to disk before the rename, so `save()` waits for the disk: call it when the
+player confirms a change or leaves a menu, not every frame.
 
 **The format can evolve.** Fields are looked up by key, not by position, so reordering them,
 removing one, or adding one to a later version all leave older files loading: a key the schema no

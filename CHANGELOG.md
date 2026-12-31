@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `platform::images::decode_image_from_file()` works on macOS, through the same stb_image decoder as Linux.
+- `testing::scoped_working_directory` changes the working directory for a scope and restores it afterwards.
+- `platform::atomic_write_options` sets the write mode, temporary path and flush to disk of `write_file_atomically()`.
+
+### Fixed
+
+- `platform::write_file_atomically()` now writes the exact bytes it is given and flushes them to disk before the rename by default.
 
 ## [0.24.0] - 2026-10-27
 
