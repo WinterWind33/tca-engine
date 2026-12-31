@@ -7,6 +7,8 @@ set(TCA_ENGINE_RENDERING_THEMING_DIR ${CMAKE_CURRENT_SOURCE_DIR}/theming)
 set(TCA_ENGINE_RENDERING_SCENE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/scene)
 
 add_subdirectory(types)
+add_subdirectory(canvas)
+add_subdirectory(geometry)
 
 # ####### TODO: DEPRECATED ==========================>
 set(TCA_ENGINE_RENDERING_MODULE_HEADER_FILES
@@ -143,5 +145,6 @@ target_link_libraries(tca-engine-rendering
   INTERFACE
 
   tca-engine-rendering-legacy # <<< TODO: Remove this
+  TCAEngine::rendering::canvas
   TCAEngine::rendering::types
 )

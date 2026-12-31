@@ -31,6 +31,20 @@ CI builds and tests all three on every push (see Build and test below).
 in, and keeps it PRIVATE so it appears in none of its headers — see
 `docs/settings/user-settings.md` for what that module gives a game.
 
+The `rendering` module is a group: `tca-engine-rendering` is an INTERFACE target that only links
+the libraries below. Each one links only those listed before it, plus `core`, so ImGui can't leak
+into the new ones; `-legacy` is the exception, as it holds all the code not replaced yet.
+
+| Target                          | Contents                                                       |
+|---------------------------------|----------------------------------------------------------------|
+| `tca-engine-rendering-types`    | Colours and their conversions (`rendering/types/`)             |
+| `tca-engine-rendering-canvas`   | The public 2D drawing API (`rendering/canvas/`), still empty   |
+| `tca-engine-rendering-geometry` | Vertices, indices and draw commands (`rendering/geometry/`), still empty. Internal: the group doesn't link it and no public header may include it |
+| `tca-engine-rendering-legacy`   | The ImGui-based renderer: everything else in `rendering/`. It shrinks until ImGui is gone, so don't add new code to it |
+
+Link the new ones through their aliases, e.g. `TCAEngine::rendering::types`. Their public headers
+sit in `<target>/include/rendering/<target>/` and their sources in `<target>/private/`.
+
 The `rendering` module carries the theme resource database (`rendering/theming/`): the one place a
 game defines its colours, dimensions and typography, as named roles every widget and backend
 resolves against. It holds no ImGui include of its own - the ImGui applier in

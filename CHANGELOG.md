@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Deprecated
+
+- `rendering/colors.hpp` and `rendering/color-conversions.hpp` moved to `rendering/types/`; the old paths still work, with a warning.
+
 ## [0.25.0] - 2026-12-31
 
 ### Added
