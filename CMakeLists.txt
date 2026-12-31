@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(TCAEngine
-    VERSION 0.24.0 # x-release-please-version
+    VERSION 0.25.0 # x-release-please-version
     DESCRIPTION "A C++ game/application engine"
     LANGUAGES CXX C
 )
