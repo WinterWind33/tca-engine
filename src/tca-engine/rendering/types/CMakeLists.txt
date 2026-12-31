@@ -9,6 +9,7 @@ set(TCA_ENGINE_RENDERING_TYPES_HEADER_FILES
   include/rendering/colors.hpp
   include/rendering/color-conversions.hpp
   ${_TCAERT_INCLUDE_DIR}/colors.hpp
+  ${_TCAERT_INCLUDE_DIR}/color-conversions.hpp
 )
 
 set(TCA_ENGINE_RENDERING_TYPES_SOURCE_FILES

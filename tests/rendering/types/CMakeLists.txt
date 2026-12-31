@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Andrea Ballestrazzi
+# SPDX-License-Identifier: MIT
+
+# Links the rendering types alone: if they ever needed ImGui, or any other part of the renderer,
+# this executable would stop building.
+add_executable(tca-engine_rendering-types_tests
+    colors.tests.cpp
+    color-conversions.tests.cpp
+)
+
+target_link_libraries(tca-engine_rendering-types_tests PRIVATE
+    TCAEngine::rendering::types
+    Catch2::Catch2WithMain
+    TCAEngine::compile_options
+)
+
+catch_discover_tests(tca-engine_rendering-types_tests
+    WORKING_DIRECTORY $<TARGET_FILE_DIR:tca-engine_rendering-types_tests>
+)

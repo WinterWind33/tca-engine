@@ -71,7 +71,9 @@ ctest --test-dir build --output-on-failure
 
 Run a single test case (Catch2 tags/names work too, e.g. `ctest --test-dir build -R <name>`
 or invoke the test binary directly with `./tca-engine_tests "<test name>"` from inside `bin/`).
-The binary must run with `bin/` as its working directory: the build copies `tests/res` next to it
+Some modules have a binary of their own: `tca-engine_input_tests`,
+`tca-engine_rendering-types_tests` and `tca-engine_rendering-legacy_tests` (the ImGui renderer).
+Every binary must run with `bin/` as its working directory: the build copies `tests/res` next to it
 and tests load resources (images, sounds) by paths relative to it, so running it from the repo root
 fails every resource-loading test with "file not found". `ctest` already sets that working
 directory. When checking a change, rebuild first and run only the tags you touched (e.g.
