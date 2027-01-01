@@ -197,6 +197,14 @@ public:
         return m_isThrusting;
     }
 
+    /**
+     * @brief Whether the ship last moved to the left. Flying straight up or down keeps the side it
+     * was facing.
+     */
+    bool is_facing_left() const noexcept {
+        return m_isFacingLeft;
+    }
+
     bool is_dashing() const noexcept {
         return m_dashStepsLeft > 0;
     }
@@ -262,6 +270,9 @@ private:
         m_isThrusting = !direction.isZero();
         if (m_isThrusting) {
             m_heading = direction.normalized();
+        }
+        if (direction.x() != 0.0) {
+            m_isFacingLeft = direction.x() < 0.0;
         }
 
         if (m_actions.was_triggered(inputView, standard_action::primary) && !is_dashing()) {
@@ -335,6 +346,7 @@ private:
     Eigen::Vector2d m_heading{1.0, 0.0};
     std::size_t m_dashStepsLeft{};
     bool m_isThrusting{};
+    bool m_isFacingLeft{};
 
     std::array<coin, COIN_COUNT> m_coins{};
     std::vector<pickup_flash> m_pickupFlashes{};
@@ -489,13 +501,17 @@ private:
         painter.set_blend_mode(scene::blend_mode::normal);
 
         // The ship flies over everything else, on a positive layer. Its flame flickers while it
-        // thrusts, faster while it dashes, and is out while it stands still.
+        // thrusts, faster while it dashes, and is out while it stands still. The sprite faces
+        // right, so it is mirrored about its centre when the ship faces left.
         const double flameFrameSeconds{m_game.is_dashing() ? 0.04 : 0.1};
         const bool flameFlickerUp{static_cast<long long>(time / flameFrameSeconds) % 2 == 0};
         const bool flameOn{(m_game.is_thrusting() || m_game.is_dashing()) && flameFlickerUp};
+        const math::vector2 shipCentre{SHIP_HALF_SIZE, SHIP_HALF_SIZE};
+        const math::vector2 shipScale{m_game.is_facing_left() ? -1.0 : 1.0, 1.0};
         painter.draw_sprite(
             centred_rect(m_game.drawn_ship_position(), SHIP_HALF_SIZE, SHIP_HALF_SIZE),
-            atlas.region(flameOn ? "ship-1" : "ship-0"), scene::sprite_options{.layer = 1});
+            atlas.region(flameOn ? "ship-1" : "ship-0"),
+            scene::sprite_options{.layer = 1, .origin = shipCentre, .scale = shipScale});
     }
 
     const seconds& m_sceneTime;
