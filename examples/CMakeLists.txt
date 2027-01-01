@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 # Example applications built on top of the engine's public API only. They are not part of the

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 name: PR title
 
 # PRs are squash-merged, so the PR title becomes the commit message release-please reads. A title

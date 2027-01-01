@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 # The bridge between input and settings: lets an action map be a settings field. A target of its

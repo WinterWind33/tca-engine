@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 # The public 2D drawing API: what a game records its shapes with. INTERFACE until its first .cpp,

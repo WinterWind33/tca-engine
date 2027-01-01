@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 cmake_minimum_required(VERSION 3.24)

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Andrea Ballestrazzi
+// Copyright (c) 2026-2027 Andrea Ballestrazzi
 // SPDX-License-Identifier: MIT
 //
 // Creates the shared log sink before any test runs, with no log folder named. Every application a

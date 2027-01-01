@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 set(TCA_ENGINE_PLATFORM_TERMINAL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/terminal)

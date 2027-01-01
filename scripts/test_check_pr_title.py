@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 """Tests for check_pr_title.py. Standard library only -- see .github/workflows/test-scripts.yml."""
 
