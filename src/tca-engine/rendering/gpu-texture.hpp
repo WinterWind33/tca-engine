@@ -7,8 +7,8 @@
 #include <functional>
 #include <utility>
 
-// Third-party
-#include <imgui.h>
+// Rendering
+#include "rendering/types/texture-id.hpp"
 
 namespace tca::engine::rendering {
 
@@ -19,8 +19,6 @@ namespace tca::engine::rendering {
  */
 class gpu_texture final {
 public:
-    using texture_id = ImTextureID;
-
     /**
      * @brief Constructs an empty gpu_texture, owning no GPU resource.
      */
@@ -30,7 +28,7 @@ public:
      * @brief Construct a new gpu texture object, taking ownership of an already-uploaded GPU
      * texture.
      *
-     * @param id The backend-specific texture identifier, usable directly with ImGui::Image().
+     * @param id The backend-specific texture identifier, opaque to everything but the backend.
      * @param width The width of the texture, in pixels.
      * @param height The height of the texture, in pixels.
      * @param releaser Callback invoked exactly once, when this gpu_texture is destroyed or
@@ -48,7 +46,7 @@ public:
     gpu_texture& operator=(const gpu_texture&) = delete;
 
     gpu_texture(gpu_texture&& other) noexcept
-        : m_id{std::exchange(other.m_id, ImTextureID_Invalid)},
+        : m_id{std::exchange(other.m_id, INVALID_TEXTURE_ID)},
           m_width{std::exchange(other.m_width, std::uint32_t{})},
           m_height{std::exchange(other.m_height, std::uint32_t{})},
           m_releaser{std::exchange(other.m_releaser, {})} {}
@@ -56,7 +54,7 @@ public:
     gpu_texture& operator=(gpu_texture&& other) noexcept {
         if (this != &other) {
             release();
-            m_id = std::exchange(other.m_id, ImTextureID_Invalid);
+            m_id = std::exchange(other.m_id, INVALID_TEXTURE_ID);
             m_width = std::exchange(other.m_width, std::uint32_t{});
             m_height = std::exchange(other.m_height, std::uint32_t{});
             m_releaser = std::exchange(other.m_releaser, {});
@@ -70,8 +68,8 @@ public:
     }
 
     /**
-     * @brief Retrieves the backend-specific texture identifier, usable directly with
-     * ImGui::Image().
+     * @brief Retrieves the backend-specific texture identifier, opaque to everything but the
+     * backend.
      *
      * @return texture_id The texture identifier.
      */
@@ -98,7 +96,7 @@ public:
     }
 
 private:
-    texture_id m_id{ImTextureID_Invalid};
+    texture_id m_id{INVALID_TEXTURE_ID};
     std::uint32_t m_width{};
     std::uint32_t m_height{};
     std::function<void()> m_releaser{};

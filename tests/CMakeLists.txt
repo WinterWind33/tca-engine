@@ -35,6 +35,7 @@ set(TCA_ENGINE_TESTS_SOURCE_FILES
     ${TCA_ENGINE_TESTS_CORE_DIR}/math/vector.tests.cpp
     ${TCA_ENGINE_TESTS_CORE_DIR}/utilities/non-zero-values.tests.cpp
     ${TCA_ENGINE_TESTS_CORE_DIR}/utilities/ranged-value.tests.cpp
+    ${TCA_ENGINE_TESTS_CORE_DIR}/utilities/strong-typing.tests.cpp
 
     ${TCA_ENGINE_TESTS_PLATFORM_DIR}/atomic-file-write.tests.cpp
     ${TCA_ENGINE_TESTS_PLATFORM_DIR}/folders.tests.cpp

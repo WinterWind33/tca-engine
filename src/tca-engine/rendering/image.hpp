@@ -6,9 +6,6 @@
 #include <cstdint>
 #include <utility>
 
-// Third-party
-#include <imgui.h>
-
 // Core
 #include "core/math/vector.hpp"
 
@@ -17,6 +14,7 @@
 #include "rendering/scene/sprite.hpp"
 #include "rendering/tickables.hpp"
 #include "rendering/types/colors.hpp"
+#include "rendering/types/texture-id.hpp"
 
 namespace tca::engine::rendering {
 
@@ -117,12 +115,12 @@ private:
      * @param height The height of the image, in pixels.
      * @param averageColor The image's average color, as sampled by image_factory at load time.
      */
-    image(image_render_queue& queue, const image_handle handle, const ImTextureID textureId,
+    image(image_render_queue& queue, const image_handle handle, const texture_id textureId,
           const std::uint32_t width, const std::uint32_t height, const color averageColor) noexcept;
 
     image_render_queue* m_queue{};
     image_handle m_handle{};
-    ImTextureID m_textureId{ImTextureID_Invalid};
+    texture_id m_textureId{INVALID_TEXTURE_ID};
     std::uint32_t m_originalWidth{};
     std::uint32_t m_originalHeight{};
     color m_averageColor{};

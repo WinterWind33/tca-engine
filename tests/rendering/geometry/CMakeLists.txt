@@ -4,6 +4,7 @@
 # Links the geometry alone: if it ever needed ImGui, or any other part of the renderer, this
 # executable would stop building.
 add_executable(tca-engine_rendering-geometry_tests
+    canvas-geometry.tests.cpp
     primitives.tests.cpp
 )
 

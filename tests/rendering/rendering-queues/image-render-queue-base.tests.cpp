@@ -22,8 +22,7 @@ public:
     enqueued_image enqueue_image(tca::engine::platform::images::decoded_image) override {
         ++m_enqueueCallCount;
 
-        gpu_texture texture{static_cast<gpu_texture::texture_id>(m_enqueueCallCount), 1, 1,
-                            [this]() {
+        gpu_texture texture{texture_id{m_enqueueCallCount}, 1, 1, [this]() {
                                 ++m_releaseCallCount;
                             }};
 

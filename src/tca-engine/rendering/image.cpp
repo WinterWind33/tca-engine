@@ -14,7 +14,7 @@
 
 namespace tca::engine::rendering {
 
-image::image(image_render_queue& queue, const image_handle handle, const ImTextureID textureId,
+image::image(image_render_queue& queue, const image_handle handle, const texture_id textureId,
              const std::uint32_t width, const std::uint32_t height,
              const color averageColor) noexcept
     : m_queue{&queue},
@@ -27,7 +27,7 @@ image::image(image_render_queue& queue, const image_handle handle, const ImTextu
 image::image(image&& other) noexcept
     : m_queue{std::exchange(other.m_queue, nullptr)},
       m_handle{std::exchange(other.m_handle, image_handle{})},
-      m_textureId{std::exchange(other.m_textureId, ImTextureID_Invalid)},
+      m_textureId{std::exchange(other.m_textureId, INVALID_TEXTURE_ID)},
       m_originalWidth{std::exchange(other.m_originalWidth, std::uint32_t{})},
       m_originalHeight{std::exchange(other.m_originalHeight, std::uint32_t{})},
       m_averageColor{std::exchange(other.m_averageColor, color{})} {}
@@ -37,7 +37,7 @@ image& image::operator=(image&& other) noexcept {
         release();
         m_queue = std::exchange(other.m_queue, nullptr);
         m_handle = std::exchange(other.m_handle, image_handle{});
-        m_textureId = std::exchange(other.m_textureId, ImTextureID_Invalid);
+        m_textureId = std::exchange(other.m_textureId, INVALID_TEXTURE_ID);
         m_originalWidth = std::exchange(other.m_originalWidth, std::uint32_t{});
         m_originalHeight = std::exchange(other.m_originalHeight, std::uint32_t{});
         m_averageColor = std::exchange(other.m_averageColor, color{});
@@ -52,7 +52,7 @@ image::~image() noexcept {
 
 void image::render() {
     if (m_queue) {
-        ImGui::Image(m_textureId, imgui::to_imvec2(m_size));
+        ImGui::Image(static_cast<ImTextureID>(m_textureId.get()), imgui::to_imvec2(m_size));
     }
 }
 

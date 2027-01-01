@@ -514,7 +514,7 @@ void scene_painter::add_sprite(const placed_sprite& sprite) {
     // One quad with no anti-aliasing fringe. The tint multiplies the texture's colours: white
     // leaves them as they are.
     ImDrawList& drawList{*ImGui::GetWindowDrawList()};
-    const auto textureId{static_cast<ImTextureID>(sprite.texture)};
+    const auto textureId{static_cast<ImTextureID>(sprite.texture.get())};
 
     if (sprite.upright) {
         // Flipped, the corner carrying the top-left UV is no longer the top-left one: drawn over

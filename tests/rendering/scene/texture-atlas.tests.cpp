@@ -99,8 +99,8 @@ tca::engine::platform::images::decoded_image make_blank_image(const std::uint32_
 
 // ================================= Compile-time contract =================================
 
-static_assert(std::same_as<texture_id, std::uint64_t>,
-              "an opaque, backend-neutral texture identifier wide enough for any ImTextureID");
+static_assert(std::same_as<texture_id, tca::engine::rendering::texture_id>,
+              "the scene names textures with the same strong type as the rest of the engine");
 
 static_assert(std::same_as<uv_rect, Eigen::AlignedBox2d>,
               "UV rectangles reuse Eigen's box type, like world_rect and screen_rect");
@@ -140,12 +140,12 @@ TEST_CASE("sprite_texture", "[tca][engine][rendering][scene][sprites][sprite_tex
     }
 
     SECTION("A texture with no identifier is empty, whatever its size") {
-        REQUIRE(sprite_texture{.id = 0, .width = 16, .height = 16}.empty());
+        REQUIRE(sprite_texture{.id = texture_id{0}, .width = 16, .height = 16}.empty());
     }
 
     SECTION("A texture with a zero width or height is empty") {
-        REQUIRE(sprite_texture{.id = 7, .width = 0, .height = 16}.empty());
-        REQUIRE(sprite_texture{.id = 7, .width = 16, .height = 0}.empty());
+        REQUIRE(sprite_texture{.id = texture_id{7}, .width = 0, .height = 16}.empty());
+        REQUIRE(sprite_texture{.id = texture_id{7}, .width = 16, .height = 0}.empty());
     }
 }
 
@@ -204,9 +204,9 @@ TEST_CASE("texture_atlas construction", "[tca][engine][rendering][scene][sprites
 
     SECTION("An atlas over an empty texture is rejected") {
         const sprite_texture emptyTexture =
-            GENERATE(sprite_texture{}, sprite_texture{.id = 0, .width = 8, .height = 8},
-                     sprite_texture{.id = 1, .width = 0, .height = 8},
-                     sprite_texture{.id = 1, .width = 8, .height = 0});
+            GENERATE(sprite_texture{}, sprite_texture{.id = texture_id{0}, .width = 8, .height = 8},
+                     sprite_texture{.id = texture_id{1}, .width = 0, .height = 8},
+                     sprite_texture{.id = texture_id{1}, .width = 8, .height = 0});
         CAPTURE(emptyTexture.id, emptyTexture.width, emptyTexture.height);
 
         REQUIRE_THROWS_AS(texture_atlas{emptyTexture}, std::invalid_argument);

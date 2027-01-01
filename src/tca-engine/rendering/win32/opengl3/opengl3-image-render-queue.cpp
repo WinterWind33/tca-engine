@@ -44,8 +44,7 @@ enqueued_image opengl3_image_render_queue::enqueue_image(
 
     ::glBindTexture(GL_TEXTURE_2D, 0);
 
-    gpu_texture texture{static_cast<ImTextureID>(textureId), image.width, image.height,
-                        [textureId]() {
+    gpu_texture texture{texture_id{textureId}, image.width, image.height, [textureId]() {
                             delete_gl_texture(textureId);
                         }};
 

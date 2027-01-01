@@ -14,21 +14,21 @@
 #include "core/utilities/ranged-value.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/types/colors.hpp"
+#include "rendering/types/draw-modes.hpp"
+#include "rendering/types/texture-id.hpp"
 
 namespace tca::engine::scene {
 
 /**
  * @brief An opaque, backend-neutral identifier of a texture uploaded to the GPU.
- *
- * Wide enough to hold any ImTextureID, so a game can name textures without including an ImGui
- * header. 0 means "no texture".
+ *  See rendering::texture_id.
  */
-using texture_id = std::uint64_t;
+using texture_id = rendering::texture_id;
 
 /**
  * @brief Invalid texture ID.
  */
-constexpr texture_id NO_TEXTURE_ID{};
+constexpr texture_id NO_TEXTURE_ID{rendering::INVALID_TEXTURE_ID};
 
 /**
  * @brief An axis-aligned rectangle in normalised texture coordinates: (0, 0) is the texture's
@@ -36,45 +36,8 @@ constexpr texture_id NO_TEXTURE_ID{};
  */
 using uv_rect = Eigen::AlignedBox2d;
 
-/**
- * @brief How a surface samples its sprites' textures when they are drawn larger or smaller than
- *  their pixel size.
- *
- * Only affects sampling: a sprite's geometry and UVs are the same whatever the filter. Shapes, the
- * background and the grid are always sampled linearly, since anti-aliased lines rely on it.
- */
-enum class texture_filter : std::uint8_t {
-    /**
-     * @brief Each screen pixel takes the colour of the closest texel: crisp, blocky pixel art.
-     *  The default.
-     */
-    nearest,
-
-    /**
-     * @brief Each screen pixel blends the closest texels: smooth, for non-pixel-art sprites.
-     *
-     * Blending reaches half a texel past a region's edge, so a sprite cut from an atlas picks up
-     * the neighbouring region's texels along its border. Leave a gap between regions, or extrude
-     * each region's edge texels into it, when drawing an atlas with this filter.
-     */
-    linear,
-};
-
-/**
- * @brief How what a scene draws combines with what is already on screen.
- */
-enum class blend_mode : std::uint8_t {
-    /**
-     * @brief Alpha blending: the colour covers what is underneath by its alpha. The default.
-     */
-    normal,
-
-    /**
-     * @brief Additive blending: the colour, weighted by its alpha, is added to what is underneath,
-     *  so it only ever brightens it and overlapping draws accumulate. For fire, light and glows.
-     */
-    additive,
-};
+using texture_filter = rendering::texture_filter;
+using blend_mode = rendering::blend_mode;
 
 /**
  * @brief A plain view of a texture uploaded to the GPU: its identifier and its size in pixels.
@@ -84,7 +47,7 @@ enum class blend_mode : std::uint8_t {
  */
 struct sprite_texture {
     /**
-     * @brief The texture's identifier, or 0 if there is no texture.
+     * @brief The texture's identifier, or NO_TEXTURE_ID if there is no texture.
      */
     texture_id id{};
 

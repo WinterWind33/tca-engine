@@ -5,11 +5,11 @@
 // C++ STL
 #include <cstdint>
 
-// Third-party
-#include <imgui.h>
-
 // Platform
 #include "platform/images/image-decoder.hpp"
+
+// Rendering
+#include "rendering/types/texture-id.hpp"
 
 namespace tca::engine::rendering {
 
@@ -21,14 +21,14 @@ enum class image_handle : std::uint32_t {};
 
 /**
  * @brief Result of a successful enqueue_image() call: the handle identifying the uploaded image
- * for release purposes, and the backend-specific texture identifier needed to actually draw it
- * with ImGui::Image(). Handed to callers so that drawing (see the image class) no longer needs to
- * go through the queue at all - rendering is not the queue's concern, only GPU resource
- * lifecycle (upload/release) is.
+ * for release purposes, and the backend-specific texture identifier needed to actually draw it.
+ * Handed to callers so that drawing (see the image class) no longer needs to go through the queue
+ * at all - rendering is not the queue's concern, only GPU resource lifecycle (upload/release) is.
  */
 struct enqueued_image final {
     image_handle handle{};
-    ImTextureID texture_id{ImTextureID_Invalid};
+    // Qualified because the member has the same name as its type, which GCC rejects otherwise.
+    rendering::texture_id texture_id{INVALID_TEXTURE_ID};
 };
 
 /**

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `core::strong_type` wraps a value in a distinct type, so values with different meanings can't be mixed up.
+- `rendering::texture_id` is a strong type naming a texture uploaded to the GPU.
+
+### Changed
+
+- **Breaking:** `gpu_texture`, `image_render_queue` and `scene::texture_id` use `rendering::texture_id` instead of `ImTextureID` or a plain integer.
+
 ### Deprecated
 
 - `rendering/colors.hpp` and `rendering/color-conversions.hpp` moved to `rendering/types/`; the old paths still work, with a warning.
