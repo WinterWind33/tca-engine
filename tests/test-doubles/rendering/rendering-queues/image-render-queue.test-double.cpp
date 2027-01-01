@@ -13,7 +13,7 @@ enqueued_image image_render_queue_fake::enqueue_image(platform::images::decoded_
 
     const image_handle handle{static_cast<image_handle>(m_nextHandleValue++)};
     m_registeredHandles.insert(handle);
-    return enqueued_image{handle, static_cast<ImTextureID>(m_nextHandleValue)};
+    return enqueued_image{handle, texture_id{m_nextHandleValue}};
 }
 
 void image_render_queue_fake::dequeue_image(const image_handle handle) noexcept {

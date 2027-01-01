@@ -23,13 +23,12 @@ TEST_CASE("gpu_texture tests", "[tca][engine][rendering][gpu_texture]") {
     GIVEN("A gpu_texture constructed with a releaser") {
         std::size_t releaseCallCount{};
         {
-            gpu_texture texture{static_cast<gpu_texture::texture_id>(42), 100, 200,
-                                [&releaseCallCount]() {
+            gpu_texture texture{texture_id{42}, 100, 200, [&releaseCallCount]() {
                                     ++releaseCallCount;
                                 }};
 
             THEN("Its id, width and height are as constructed") {
-                REQUIRE(texture.get_id() == static_cast<gpu_texture::texture_id>(42));
+                REQUIRE(texture.get_id() == texture_id{42});
                 REQUIRE(texture.get_width() == 100);
                 REQUIRE(texture.get_height() == 200);
             }
@@ -48,16 +47,15 @@ TEST_CASE("gpu_texture tests", "[tca][engine][rendering][gpu_texture]") {
         std::size_t releaseCallCount{};
 
         {
-            gpu_texture original{static_cast<gpu_texture::texture_id>(7), 10, 20,
-                                 [&releaseCallCount]() {
+            gpu_texture original{texture_id{7}, 10, 20, [&releaseCallCount]() {
                                      ++releaseCallCount;
                                  }};
 
             gpu_texture moved{std::move(original)};
 
             THEN("The moved-to texture owns the resource and the moved-from one does not") {
-                REQUIRE(moved.get_id() == static_cast<gpu_texture::texture_id>(7));
-                REQUIRE(original.get_id() == ImTextureID_Invalid);
+                REQUIRE(moved.get_id() == texture_id{7});
+                REQUIRE(original.get_id() == INVALID_TEXTURE_ID);
             }
 
             AND_THEN("The releaser has not been called yet") {
@@ -74,12 +72,10 @@ TEST_CASE("gpu_texture tests", "[tca][engine][rendering][gpu_texture]") {
         std::size_t firstReleaseCallCount{};
         std::size_t secondReleaseCallCount{};
 
-        gpu_texture first{static_cast<gpu_texture::texture_id>(1), 1, 1,
-                          [&firstReleaseCallCount]() {
+        gpu_texture first{texture_id{1}, 1, 1, [&firstReleaseCallCount]() {
                               ++firstReleaseCallCount;
                           }};
-        gpu_texture second{static_cast<gpu_texture::texture_id>(2), 2, 2,
-                           [&secondReleaseCallCount]() {
+        gpu_texture second{texture_id{2}, 2, 2, [&secondReleaseCallCount]() {
                                ++secondReleaseCallCount;
                            }};
 
@@ -91,7 +87,7 @@ TEST_CASE("gpu_texture tests", "[tca][engine][rendering][gpu_texture]") {
         }
 
         AND_THEN("The first texture now owns what used to be the second one's resource") {
-            REQUIRE(first.get_id() == static_cast<gpu_texture::texture_id>(2));
+            REQUIRE(first.get_id() == texture_id{2});
         }
     }
 }

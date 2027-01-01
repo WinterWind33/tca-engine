@@ -202,7 +202,7 @@ struct capture {
         std::vector<drawn_vertex> matching{};
         std::ranges::copy_if(vertices, std::back_inserter(matching),
                              [texture](const drawn_vertex& drawn) {
-                                 return drawn.texture == static_cast<ImTextureID>(texture);
+                                 return drawn.texture == static_cast<ImTextureID>(texture.get());
                              });
         return matching;
     }

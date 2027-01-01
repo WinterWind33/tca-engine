@@ -284,7 +284,7 @@ enqueued_image dx12_image_render_queue::enqueue_image(const platform::images::de
     // ImGui's DirectX 12 backend represents a drawable texture as an ImTextureID - in practice
     // just the numeric value of the GPU descriptor handle above, reinterpreted as an opaque ID.
     // This is the exact same convention ImGui's own font texture uses internally.
-    const ImTextureID textureId{static_cast<ImTextureID>(gpuHandle.ptr)};
+    const texture_id textureId{gpuHandle.ptr};
 
     // gpu_texture (see gpu-texture.hpp) is a simple RAII wrapper: it stores the texture id/size,
     // plus a "releaser" callback that undoes everything this function just did, invoked exactly

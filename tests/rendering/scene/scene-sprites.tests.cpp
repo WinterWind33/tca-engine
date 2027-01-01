@@ -184,7 +184,7 @@ struct scene_capture {
         std::vector<drawn_vertex> matching{};
         std::ranges::copy_if(vertices, std::back_inserter(matching),
                              [texture](const drawn_vertex& drawn) {
-                                 return drawn.texture == static_cast<ImTextureID>(texture);
+                                 return drawn.texture == static_cast<ImTextureID>(texture.get());
                              });
         return matching;
     }
@@ -213,13 +213,13 @@ struct scene_capture {
 
     std::size_t first_index_of_texture(const texture_id texture) const {
         return first_index_of([texture](const drawn_vertex& drawn) {
-            return drawn.texture == static_cast<ImTextureID>(texture);
+            return drawn.texture == static_cast<ImTextureID>(texture.get());
         });
     }
 
     std::size_t last_index_of_texture(const texture_id texture) const {
         return last_index_of([texture](const drawn_vertex& drawn) {
-            return drawn.texture == static_cast<ImTextureID>(texture);
+            return drawn.texture == static_cast<ImTextureID>(texture.get());
         });
     }
 
@@ -448,7 +448,9 @@ const drawn_vertex& vertex_at(const std::vector<drawn_vertex>& vertices,
 // A texture per tile, so every tile of a tiled floor can be told apart in the draw list.
 sprite_texture tile_texture(const int column, const int row) {
     return sprite_texture{
-        .id = 0x7000 + static_cast<texture_id>(row * 1000 + column), .width = 16, .height = 16};
+        .id = texture_id{0x7000 + static_cast<std::uint64_t>(row * 1000 + column)},
+        .width = 16,
+        .height = 16};
 }
 
 } // namespace
@@ -802,7 +804,7 @@ TEST_CASE("Sprites track the camera's pan and zoom",
                 std::vector<drawn_vertex> inWindow{vertices_in_draw_order(*window->DrawList, 0)};
                 std::ranges::copy_if(
                     inWindow, std::back_inserter(drawn), [](const drawn_vertex& vertex) {
-                        return vertex.texture == static_cast<ImTextureID>(PROBE_TEXTURE_ID);
+                        return vertex.texture == static_cast<ImTextureID>(PROBE_TEXTURE_ID.get());
                     });
             }
         });
@@ -1503,13 +1505,13 @@ TEST_CASE("Sprites draw in layer order within the surface",
             texture_id id;
         };
         const std::vector<call> calls{
-            {2, 0x9001},
-            {0, 0x9002},
-            {1, 0x9003},
-            {0, 0x9004},
-            {2, 0x9005},
-            {1, 0x9006},
-            {0, 0x9007},
+            {2, texture_id{0x9001}},
+            {0, texture_id{0x9002}},
+            {1, texture_id{0x9003}},
+            {0, texture_id{0x9004}},
+            {2, texture_id{0x9005}},
+            {1, texture_id{0x9006}},
+            {0, texture_id{0x9007}},
         };
 
         const scene_capture capture{
@@ -1521,8 +1523,9 @@ TEST_CASE("Sprites draw in layer order within the surface",
                 }
             })};
 
-        const std::vector<texture_id> expectedOrder{0x9002, 0x9004, 0x9007, 0x9003,
-                                                    0x9006, 0x9001, 0x9005};
+        const std::vector<texture_id> expectedOrder{
+            texture_id{0x9002}, texture_id{0x9004}, texture_id{0x9007}, texture_id{0x9003},
+            texture_id{0x9006}, texture_id{0x9001}, texture_id{0x9005}};
         for (std::size_t index{0}; index + 1 < expectedOrder.size(); ++index) {
             CAPTURE(index);
             REQUIRE(capture.last_index_of_texture(expectedOrder[index]) <
@@ -1854,8 +1857,8 @@ TEST_CASE("Sprites that cannot be drawn draw nothing",
 
     SECTION("An empty texture draws nothing, like an empty image") {
         const sprite_texture emptyTexture =
-            GENERATE(sprite_texture{}, sprite_texture{.id = 0, .width = 8, .height = 8},
-                     sprite_texture{.id = 9, .width = 0, .height = 8});
+            GENERATE(sprite_texture{}, sprite_texture{.id = texture_id{0}, .width = 8, .height = 8},
+                     sprite_texture{.id = texture_id{9}, .width = 0, .height = 8});
         CAPTURE(emptyTexture.id, emptyTexture.width, emptyTexture.height);
 
         const scene_capture capture{

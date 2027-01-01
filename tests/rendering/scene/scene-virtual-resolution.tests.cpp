@@ -241,7 +241,7 @@ struct scene_capture {
         std::vector<drawn_vertex> matching{};
         std::ranges::copy_if(vertices, std::back_inserter(matching),
                              [texture](const drawn_vertex& drawn) {
-                                 return drawn.texture == static_cast<ImTextureID>(texture);
+                                 return drawn.texture == static_cast<ImTextureID>(texture.get());
                              });
         return matching;
     }
@@ -483,7 +483,9 @@ void require_snapped_to_virtual(const pixel_perfect_layout& layout, const screen
 // A texture per tile, so every tile of a row or a floor can be told apart in the draw list.
 sprite_texture tile_texture(const int column, const int row) {
     return sprite_texture{
-        .id = 0x7000 + static_cast<texture_id>(row * 1000 + column), .width = 4, .height = 4};
+        .id = texture_id{0x7000 + static_cast<std::uint64_t>(row * 1000 + column)},
+        .width = 4,
+        .height = 4};
 }
 
 // The corners of a whole-texture quad, named by the UV each one carries.

@@ -59,7 +59,7 @@ TEST_CASE("opengl3_image_render_queue functional tests",
                     queue.enqueue_image(make_opengl3_test_decoded_image())};
 
                 THEN("It is assigned a texture identifier usable to draw it") {
-                    REQUIRE(result.texture_id != ImTextureID_Invalid);
+                    REQUIRE(result.texture_id != tca::engine::rendering::INVALID_TEXTURE_ID);
                 }
 
                 AND_WHEN("It is dequeued") {

@@ -14,21 +14,20 @@
 #include "core/utilities/ranged-value.hpp"
 #include "rendering/theming/theme-roles.hpp"
 #include "rendering/types/colors.hpp"
+#include "rendering/types/texture-id.hpp"
 
 namespace tca::engine::scene {
 
 /**
  * @brief An opaque, backend-neutral identifier of a texture uploaded to the GPU.
- *
- * Wide enough to hold any ImTextureID, so a game can name textures without including an ImGui
- * header. 0 means "no texture".
+ *  See rendering::texture_id.
  */
-using texture_id = std::uint64_t;
+using texture_id = rendering::texture_id;
 
 /**
  * @brief Invalid texture ID.
  */
-constexpr texture_id NO_TEXTURE_ID{};
+constexpr texture_id NO_TEXTURE_ID{rendering::INVALID_TEXTURE_ID};
 
 /**
  * @brief An axis-aligned rectangle in normalised texture coordinates: (0, 0) is the texture's
@@ -84,7 +83,7 @@ enum class blend_mode : std::uint8_t {
  */
 struct sprite_texture {
     /**
-     * @brief The texture's identifier, or 0 if there is no texture.
+     * @brief The texture's identifier, or NO_TEXTURE_ID if there is no texture.
      */
     texture_id id{};
 
