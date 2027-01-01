@@ -32,4 +32,10 @@ static_assert(offsetof(canvas_vertex, v) == 12);
 static_assert(offsetof(canvas_vertex, vertex_color) == 16);
 static_assert(std::is_trivially_copyable_v<canvas_vertex>);
 
+/**
+ * @brief Position of a vertex in the geometry's vertex list. 32 bits wide because the backends
+ *  copy indices to the GPU as they are.
+ */
+using vertex_index = std::uint32_t;
+
 } // namespace tca::engine::rendering::internal::primitives
