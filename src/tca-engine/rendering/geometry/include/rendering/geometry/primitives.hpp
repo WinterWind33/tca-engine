@@ -4,6 +4,7 @@
 
 // C++ STL
 #include <cstddef> // for offsetof
+#include <cstdint>
 #include <type_traits>
 
 // Engine
