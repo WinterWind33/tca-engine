@@ -9,6 +9,7 @@ set(_TCAERG_INCLUDE include/rendering/geometry)
 set(TCA_ENGINE_RENDERING_GEOMETRY_HEADER_FILES
   ${_TCAERG_INCLUDE}/primitives.hpp
   ${_TCAERG_INCLUDE}/draw-command.hpp
+  ${_TCAERG_INCLUDE}/canvas-geometry.hpp
 )
 
 add_library(tca-engine-rendering-geometry INTERFACE ${TCA_ENGINE_RENDERING_GEOMETRY_HEADER_FILES})
