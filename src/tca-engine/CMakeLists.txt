@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Andrea Ballestrazzi
+# Copyright (c) 2026-2027 Andrea Ballestrazzi
 # SPDX-License-Identifier: MIT
 
 option(TCA_ENGINE_BUILD_WEB_MODULE "If ON the engine will come with the WEB module compiled" ON)

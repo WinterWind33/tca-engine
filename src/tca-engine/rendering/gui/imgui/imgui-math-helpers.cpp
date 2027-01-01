@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Andrea Ballestrazzi
+// Copyright (c) 2026-2027 Andrea Ballestrazzi
 // SPDX-License-Identifier: MIT
 #include "rendering/gui/imgui/imgui-math-helpers.hpp"
 

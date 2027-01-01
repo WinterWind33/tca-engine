@@ -115,7 +115,7 @@ and compares each with `main`'s: any drop warns, more than 20 points fails. It b
 - Every source file starts with the two-line header:
 
   ```cpp
-  // Copyright (c) 2026 Andrea Ballestrazzi
+  // Copyright (c) 2026-2027 Andrea Ballestrazzi
   // SPDX-License-Identifier: MIT
   ```
 

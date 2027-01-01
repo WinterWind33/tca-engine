@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Andrea Ballestrazzi
+// Copyright (c) 2026-2027 Andrea Ballestrazzi
 // SPDX-License-Identifier: MIT
 #include "testing/scoped-working-directory.hpp"
 #include "testing/scoped-temp-directory.hpp"
