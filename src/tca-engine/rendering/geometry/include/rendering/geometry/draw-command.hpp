@@ -3,6 +3,7 @@
 #pragma once
 
 // C++ STL
+#include <cstdint>
 #include <optional>
 
 // Engine
@@ -70,6 +71,26 @@ struct draw_state final {
     texture_filter filter{texture_filter::nearest};
 
     constexpr bool operator==(const draw_state&) const noexcept = default;
+};
+
+/**
+ * @brief One draw call: a contiguous run of the geometry's indices, all drawn with the same state.
+ */
+struct draw_command final {
+    /**
+     * @brief Position in the geometry's index list of the first index to draw.
+     */
+    std::uint32_t first_index{};
+
+    /**
+     * @brief How many indices to draw, three per triangle.
+     */
+    std::uint32_t index_count{};
+
+    /**
+     * @brief The settings every triangle of this command is drawn with.
+     */
+    draw_state state{};
 };
 
 } // namespace tca::engine::rendering::internal
