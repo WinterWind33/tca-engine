@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2027-01-01
+
 ### Added
 
 - `core::strong_type` wraps a value in a distinct type, so values with different meanings can't be mixed up.
